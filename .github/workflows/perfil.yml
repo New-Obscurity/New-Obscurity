@@ -1,0 +1,27 @@
+name: Atualizar WakaTime
+
+on:
+  schedule:
+    - cron: "23 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  cartao:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Redesenhar o cartão
+        env:
+          WAKATIME_TOKEN: ${{ secrets.WAKATIME_TOKEN }}
+        run: python3 perfil/gerar.py --wakatime
+      - name: Salvar se mudou
+        run: |
+          git add assets perfil/dados.json
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Atualiza o cartão do WakaTime"
+          git push
